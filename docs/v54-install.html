@@ -21,7 +21,7 @@ const status = document.getElementById("status");
 if (!/^[0-9a-f]{32}$/.test(code) || !/^[A-Za-z0-9_-]{15,100}$/.test(apk)) {
   status.textContent = "Invalid invitation. Contact your administrator.";
 } else {
-  download.href = "https://drive.google.com/file/d/" + apk + "/view";
+  download.href = "https://github.com/marinesdude05/DailySIMCaller/releases/download/v54-private-test/Daily-SIM-Caller-V54-Ready-to-Test.apk";
   download.target = "_blank";
   download.rel = "noopener noreferrer";
   download.removeAttribute("aria-disabled");
