@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Daily SIM Caller | Setup</title>
+<style>body{font:16px system-ui;background:#eef3f6;color:#142b40;margin:0;padding:24px}main{max-width:480px;margin:auto;background:white;padding:26px;border-radius:18px}h1{font-size:26px}a{display:block;padding:16px;margin:14px 0;border-radius:10px;background:#087b82;color:white;text-decoration:none;text-align:center;font-weight:700}a[aria-disabled=true]{background:#777;pointer-events:none}small{color:#43566a}</style>
+<main><h1>Daily SIM Caller</h1><p>Authorized phone setup &middot; V54</p>
+<p>1. Download and install the approved APK. Android will ask you to confirm installation.</p>
+<a id="download" aria-disabled="true">Download APK</a>
+<p>2. Return to this page after installation, then activate the app.</p>
+<a id="activate" aria-disabled="true">Activate &amp; Open</a>
+<p id="status" role="status"></p>
+<small>Activation requires your agreement before call summaries are shared. Each invitation is private and valid for one installation only.</small></main>
+<script>
+"use strict";
+const params = new URLSearchParams(location.hash.slice(1));
+const code = params.get("code") || "";
+const apk = params.get("apk") || "";
+const download = document.getElementById("download");
+const activate = document.getElementById("activate");
+const status = document.getElementById("status");
+if (!/^[0-9a-f]{32}$/.test(code) || !/^[A-Za-z0-9_-]{15,100}$/.test(apk)) {
+  status.textContent = "Invalid invitation. Contact your administrator.";
+} else {
+  download.href = "https://drive.google.com/file/d/" + apk + "/view";
+  download.target = "_blank";
+  download.rel = "noopener noreferrer";
+  download.removeAttribute("aria-disabled");
+  activate.href = "intent://activate?code=" + encodeURIComponent(code) + "#Intent;scheme=dailysimcaller;package=com.example.dailysimcaller;end";
+  activate.removeAttribute("aria-disabled");
+}
+</script></html>
