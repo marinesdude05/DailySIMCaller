@@ -1,42 +1,40 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Daily SIM Caller V57 | Authorized setup</title>
-<style>body{font:17px system-ui;background:#eef3f6;color:#142b40;padding:24px;margin:0}main{max-width:480px;margin:auto;background:white;padding:26px;border-radius:18px}button{display:block;width:100%;padding:16px;border:0;border-radius:10px;background:#087b82;color:white;font-size:17px;font-weight:bold}button:disabled{background:#777}p{line-height:1.5}</style>
-<main><h1>Daily SIM Caller V57</h1><p>Authorized employee installation</p>
-<p>1. Tap Install Daily SIM Caller. Your invitation is passed automatically.</p>
-<button id="download" disabled>Install Daily SIM Caller</button>
-<p>2. Install the APK using Android's installer, then tap <b>Open</b>.</p>
-<p>3. Confirm <b>Agree and activate</b> inside Daily SIM Caller. No manual paste or entry is needed.</p>
-<p id="status" role="status"></p>
-<p>If Android clears the invitation during installation, return to this same page and tap the button below.</p>
-<button id="open" disabled>Open installed app</button>
-<small>Keep your invitation private. Android installation, device security and permission approvals still apply.</small></main>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
+<title>Daily SIM Caller | Device setup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#16283c;font:16px/1.55 system-ui,sans-serif}main{max-width:500px;margin:0 auto;padding:24px 18px 36px}header{background:#142b40;color:white;padding:24px;border-radius:20px 20px 0 0}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:44px;height:44px;background:#087b82;border-radius:12px;font-size:24px;font-weight:700}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#b8dce0;font-weight:700}h1{font-size:24px;margin:0;letter-spacing:-.6px}header p{margin:16px 0 0;color:#d7e4ee;font-size:14px}.card{background:white;padding:24px;border-radius:0 0 20px 20px;box-shadow:0 12px 35px #142b4010}h2{font-size:25px;line-height:1.2;margin:0 0 8px}p{margin:0 0 14px}.muted{color:#4d6073;font-size:14px}.steps{list-style:none;padding:0;margin:22px 0}.steps li{display:flex;gap:13px;margin:0 0 18px;align-items:flex-start}.step{background:#e6f4f3;color:#00666b;min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700}.steps strong{display:block;font-size:16px}.steps p{font-size:14px;color:#4d6073;margin:2px 0 0}button{font:inherit;font-weight:700;width:100%;min-height:54px;border:0;border-radius:12px;padding:13px;cursor:pointer}#download{background:#006e75;color:white}#open{color:#15545b;background:#edf7f6;border:1px solid #b8d7d8}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,summary:focus-visible{outline:3px solid #b66c00;outline-offset:3px}#status{padding:12px;background:#f1f5f9;border-radius:10px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}#status:empty{display:none}details{border-top:1px solid #dce4ec;margin-top:22px;padding-top:16px}summary{font-size:15px;font-weight:700;cursor:pointer}details p{font-size:14px;margin-top:10px;color:#4d6073}.footer{text-align:center;color:#4d6073;font-size:12px;margin-top:18px}.badge{display:inline-block;border-radius:99px;background:#d9f0e9;color:#125842;font-size:11px;padding:4px 9px;font-weight:700;margin-top:14px} @media(max-width:350px){main{padding:12px}header,.card{padding:18px}} 
+</style></head>
+<body><main><header><div class="brand"><span class="mark" aria-hidden="true">✓</span><div><div class="eyebrow">Device setup · V57</div><h1>Daily SIM Caller</h1></div></div><p>Authorized test phones only</p></header>
+<section class="card" aria-labelledby="heading"><h2 id="heading">Set up this phone</h2><p class="muted">Your private invitation is handled automatically. No code to type or paste.</p>
+<ol class="steps"><li><span class="step">1</span><div><strong>Download the app</strong><p>Tap the green button below.</p></div></li><li><span class="step">2</span><div><strong>Install and open</strong><p>Follow Android's prompts, then tap Open.</p></div></li><li><span class="step">3</span><div><strong>Activate</strong><p>Tap Agree and activate inside the app.</p></div></li></ol>
+<button id="download" disabled>Download &amp; install</button><div id="status" role="status" aria-live="polite"></div>
+<details id="help"><summary>Already installed or need help?</summary><p>Return to this same page if the app cannot find your invitation. Tap below to pass it directly to the installed app.</p><button id="open" disabled>Open installed app</button><p>Android may require installation and permission approvals. If your device blocks the process, ask your administrator.</p></details>
+<span class="badge">No dialed-number uploads</span></section><p class="footer">Daily SIM Caller · Keep this invitation private</p></main>
 <script>
 "use strict";
 const APK_URL="https://github.com/marinesdude05/DailySIMCaller/releases/download/v57-private-test/Daily-SIM-Caller-V57-Ready-to-Test.apk";
-const params=new URLSearchParams(location.hash.slice(1));
-const code=params.get("code")||"";
-const button=document.getElementById("download");
-const status=document.getElementById("status");
-const open=document.getElementById("open");
+const code=new URLSearchParams(location.hash.slice(1)).get("code")||"";
+const button=document.getElementById("download"), status=document.getElementById("status"), open=document.getElementById("open"), help=document.getElementById("help");
 if(!/^[0-9a-f]{32}$/.test(code)){
-  status.textContent="Invalid or missing invitation. Ask your administrator for the private V57 QR.";
+ status.textContent="This page needs a private invitation. Scan the QR code supplied by your administrator.";
 }else{
-  button.disabled=false;
-  open.disabled=false;
-  open.addEventListener("click",()=>{location.assign("dailysimcaller://activate?code="+encodeURIComponent(code));});
-  button.addEventListener("click",async()=>{
-    button.disabled=true;
-    try{
-      if(!navigator.clipboard||!window.isSecureContext)throw Error("Clipboard unavailable");
-      await navigator.clipboard.writeText("DSC2:"+code);
-      status.textContent="Invitation ready automatically. Install the APK and tap Open.";
-      location.assign(APK_URL);
-    }catch(_){
-      status.textContent="The browser could not copy the invitation. Allow clipboard access and try again. If blocked by device policy, ask your administrator.";
-    }finally{
-      button.disabled=false;
-    }
-  });
+ button.disabled=false;open.disabled=false;
+ open.addEventListener("click",()=>{location.assign("dailysimcaller://activate?code="+encodeURIComponent(code));});
+ button.addEventListener("click",async()=>{
+ button.disabled=true;
+ try{
+ if(!navigator.clipboard||!window.isSecureContext)throw Error("Clipboard unavailable");
+ await navigator.clipboard.writeText("DSC2:"+code);
+ status.textContent="Ready! Install the downloaded app and tap Open.";
+ location.assign(APK_URL);
+ }catch(_){
+ status.textContent="Automatic handoff is unavailable in this browser. Try Chrome, or download the app and return here to open it.";
+ help.open=true;
+ const link=document.createElement("a");link.href=APK_URL;link.textContent=" Download APK";link.rel="noreferrer";status.appendChild(link);
+ }finally{button.disabled=false;}
+ });
 }
-</script></html>
+</script></body></html>
