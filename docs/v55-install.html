@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Daily SIM Caller V55 | Authorized setup</title>
+<style>body{font:17px system-ui;background:#eef3f6;color:#142b40;padding:24px;margin:0}main{max-width:480px;margin:auto;background:white;padding:26px;border-radius:18px}button{display:block;width:100%;padding:16px;border:0;border-radius:10px;background:#087b82;color:white;font-size:17px;font-weight:bold}button:disabled{background:#777}p{line-height:1.5}</style>
+<main><h1>Daily SIM Caller V55</h1><p>Authorized employee installation</p>
+<p>1. Tap the button to copy your private installation invitation and download the APK.</p>
+<button id="download" disabled>Copy invitation &amp; download</button>
+<p>2. Install the APK using Android's installer, then tap <b>Open</b>.</p>
+<p>3. Confirm <b>Agree and activate</b> inside Daily SIM Caller. No return to this page is needed if Android retains the copied invitation.</p>
+<p id="status" role="status"></p>
+<small>Keep your invitation private. Android installation, device security and permission approvals still apply.</small></main>
+<script>
+"use strict";
+const APK_URL="https://github.com/marinesdude05/DailySIMCaller/releases/download/v55-private-test/Daily-SIM-Caller-V55-Ready-to-Test.apk";
+const params=new URLSearchParams(location.hash.slice(1));
+const code=params.get("code")||"";
+const button=document.getElementById("download");
+const status=document.getElementById("status");
+if(!/^[0-9a-f]{32}$/.test(code)){
+  status.textContent="Invalid or missing invitation. Ask your administrator for the private V55 QR.";
+}else{
+  button.disabled=false;
+  button.addEventListener("click",async()=>{
+    button.disabled=true;
+    try{
+      if(!navigator.clipboard||!window.isSecureContext)throw Error("Clipboard unavailable");
+      await navigator.clipboard.writeText("DSC2:"+code);
+      status.textContent="Invitation copied. Install the APK and tap Open.";
+      location.assign(APK_URL);
+    }catch(_){
+      status.textContent="The browser could not copy the invitation. Allow clipboard access and try again. If blocked by device policy, ask your administrator.";
+    }finally{
+      button.disabled=false;
+    }
+  });
+}
+</script></html>
