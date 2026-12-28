@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>SIM Locator</title>
+<style>body{background:#102839;color:#f3faf8;font:18px system-ui;margin:10vh auto;padding:0 6%;max-width:420px}small{letter-spacing:2px;color:#74e5c8}button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:18px;width:100%;margin:6px 0;background:#79efd0;color:#102839}button+button{background:#dce9ef}h1{font-size:36px}p{line-height:1.5}</style>
+<small>DAILY SIM CALLER / V62</small><h2 id="phone">Scan the phone’s session QR</h2><h1 id="level">Waiting for battery</h1><p id="seen"></p>
+<div id="actions" hidden><button onclick="send('ring')">Ring for 30 seconds</button><button onclick="send('stop')">Stop ringing</button><button onclick="send('read')">Refresh battery</button></div><p id="note">Keep the session link private.</p>
+<script>
+const [topic,secret]=location.hash.slice(1).split('.'), base='https://ntfy.sh/'+topic, enc=new TextEncoder()
+let key,last=0,pending='',busy=false
+async function send(cmd){
+ try{
+ const iv=crypto.getRandomValues(new Uint8Array(12)),t=Date.now()
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(cmd+'|'+t))
+ const r=await fetch(base+'c',{method:'POST',body:btoa(String.fromCharCode(...iv,...new Uint8Array(data)))})
+ if(!r.ok)throw Error()
+ pending=t;note.textContent='Sent. Waiting for phone…'
+ }catch{note.textContent='Send failed. Check connection or relay limit.'}
+}
+async function poll(){
+ if(busy||document.hidden)return
+ busy=true
+ try{
+ const r=await fetch(base+'b/json?poll=1&since=20m',{cache:'no-store'})
+ if(!r.ok)throw Error()
+ for(const line of (await r.text()).trim().split('\n').reverse()){
+ try{
+ const bytes=Uint8Array.from(atob(JSON.parse(line).message),c=>c.charCodeAt(0))
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+ const [kind,time,id,battery,state,ack]=new TextDecoder().decode(plain).split('|')
+ if(kind!=='battery'||+time<last)continue
+ last=+time;phone.textContent=id;level.textContent=battery;seen.textContent=state+' · '+new Date(last).toLocaleTimeString()+(Date.now()-last>660000?' · Stale':'')
+ if(ack===String(pending)){note.textContent='Phone responded · '+state;pending=''}
+ break
+ }catch{}
+ }
+ if(pending&&Date.now()-pending>45000)note.textContent='No confirmation. Check the phone session.'
+ if(!last||Date.now()-last>1200000)level.textContent='No recent reading'
+ }catch{note.textContent='Relay unavailable. Retrying…'}finally{busy=false}
+}
+if(/^[a-f0-9]{32}$/.test(topic)&&/^[a-f0-9]{32}$/.test(secret)){
+ crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['encrypt','decrypt']).then(k=>{key=k;actions.hidden=false;poll();setInterval(poll,5000)})
+}
+</script>
