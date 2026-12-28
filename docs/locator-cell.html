@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>SIM Locator</title>
 <style>body{background:#102839;color:#f3faf8;font:18px system-ui;margin:10vh auto;padding:0 6%;max-width:420px}small{letter-spacing:2px;color:#74e5c8}button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:18px;width:100%;margin:6px 0;background:#79efd0;color:#102839}button+button{background:#dce9ef}h1{font-size:36px}p{line-height:1.5}</style>
-<small>DAILY SIM CALLER / V62 · R2</small><h2 id="phone">Scan the phone’s session QR</h2><h1 id="level">Waiting for battery</h1><p id="seen"></p>
+<small>DAILY SIM CALLER</small><p><a style="color:#79efd0;font-weight:600" href="https://dsc-locator-command.nmaxwellhbk.workers.dev/iphone" rel="noreferrer">All phones · V64</a></p><h2 id="phone">Scan the phone’s session QR</h2><h1 id="level">Waiting for battery</h1><p id="seen"></p>
 <div id="actions" hidden><button onclick="send('ring')">Ring for 30 seconds</button><button onclick="send('stop')">Stop ringing</button><button onclick="send('read')">Refresh battery</button></div><p id="note">Keep the session link private.</p>
 <script>
 const [topic,secret]=location.hash.slice(1).split('.'), base='https://dsc-locator-command.nmaxwellhbk.workers.dev/'+topic, enc=new TextEncoder()
