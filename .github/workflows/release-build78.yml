@@ -1,0 +1,53 @@
+name: Publish verified Daily SIM Caller V64 Build 78
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-build78.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'marinesdude05/DailySIMCaller'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the previous release and signed update data
+        run: |
+          gh release download v76 -R "$GITHUB_REPOSITORY" -p DailySIMCaller-V64.apk -O base.apk
+          echo '3afde5eaf8e8d31703ed77ad796b67a4e1b46f5c712964b133ccf9fcb6c9b25a  base.apk' | sha256sum -c -
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/release/build78.delta.b64?ref=$GITHUB_SHA" > update.b64
+      - name: Reconstruct and verify the exact APK signed on the build PC
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, io, struct, pathlib
+          P = pathlib.Path
+          base = P("base.apk").read_bytes()
+          patch = io.BytesIO(gzip.decompress(base64.b64decode(P("update.b64").read_bytes())))
+          result = bytearray()
+          # Negative lengths are literals. Positive lengths copy from the base APK.
+          # Negative offsets denote bit positions in deflated ZIP members.
+          while header := patch.read(4):
+              n, = struct.unpack("<i", header)
+              if n < 0:
+                  result.extend(patch.read(-n))
+              else:
+                  offset, = struct.unpack("<i", patch.read(4))
+                  if offset >= 0:
+                      result.extend(base[offset:offset+n])
+                  else:
+                      i, bits = divmod(-offset, 8)
+                      block = int.from_bytes(base[i:i+n+1], "little") >> bits
+                      result.extend(block.to_bytes(n+1, "little")[:n])
+          P("DailySIMCaller-V64.apk").write_bytes(result)
+          PY
+          echo '4b88adf4643e956ef3ed1fd5034348e2f7cb0dde40a36b3a23208744f5b2b677  DailySIMCaller-V64.apk' > DailySIMCaller-V64.apk.sha256
+          sha256sum -c DailySIMCaller-V64.apk.sha256
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs DailySIMCaller-V64.apk | grep -F 'certificate SHA-256 digest: 1930986c3e9dce4000bf1697b8d05fedf55f4767c0981842d8e0680cd0042905'
+          "$tools/aapt" dump badging DailySIMCaller-V64.apk > manifest.txt
+          grep -F "package: name='com.example.dailysimcaller.v63' versionCode='78'" manifest.txt
+      - name: Publish stable update
+        run: |
+          gh release create v78 DailySIMCaller-V64.apk DailySIMCaller-V64.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Daily SIM Caller V64 - Build 78" --notes "Includes recovered call history in Call Logs and uses the earliest available call for the 90-day start, including short calls. Requires call history access for recovery."
